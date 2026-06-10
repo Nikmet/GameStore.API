@@ -108,33 +108,45 @@ public static class GamesEndpoints
         });
 
         // PUT /games/:id
-        group.MapPut("/{id}", (int id, UpdateGameDTO updatedGame) => {
-            int index = games.FindIndex(g => g.Id == id);
-            if (index == -1)
+        group.MapPut("/{id}", async (int id, UpdateGameDTO updatedGame, GameStoreContext db) => {
+            var game = await db.Games.FindAsync(id);
+            if (game == null)
             {
                 return Results.NotFound();
-            }  
-            
-            games[index] = new GameSummaryDTO(
-                id,
-                updatedGame.Name,
-                updatedGame.Genre,
-                updatedGame.Price,
-                updatedGame.ReleaseDate
-            );
+            }
+            var genre = await db.Genres.FindAsync(updatedGame.GenreId); 
 
-            return Results.CreatedAtRoute(GetGameEndpointName, new { id = games[index].Id }, games[index]);
+            if (genre == null)
+            {
+                return Results.BadRequest("Invalid GenreId");
+            }
+            
+            game.Name = updatedGame.Name;
+            game.GenreId = updatedGame.GenreId;
+            game.Price = updatedGame.Price;
+            game.ReleaseDate = updatedGame.ReleaseDate;
+
+            await db.SaveChangesAsync();
+
+            return Results.CreatedAtRoute(GetGameEndpointName, new { id = game.Id }, new GameDetailsDTO(
+                game.Id,
+                game.Name,
+                game.GenreId,
+                game.Price,
+                game.ReleaseDate
+            ));
         });
 
         // Delete /games/:id
-        group.MapDelete("/{id}", (int id) => {
-            int index = games.FindIndex(g => g.Id == id);
-            if (index == -1)
+        group.MapDelete("/{id}", async (int id, GameStoreContext db) => {
+            var game = await db.Games.FindAsync(id);
+            if (game == null)
             {
                 return Results.NotFound();
-            }  
-            
-            games.RemoveAt(index);
+            }
+            db.Games.Remove(game);
+            await db.SaveChangesAsync();
+
             return Results.Ok("Game deleted successfully");
         });
     }
