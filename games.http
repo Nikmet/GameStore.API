@@ -1,0 +1,46 @@
+### Получение всех игр
+
+GET  http://localhost:5157/games
+
+### Получение игры по id
+
+GET  http://localhost:5157/games/1
+
+### Создание новой игры
+
+POST  http://localhost:5157/games
+Content-Type: application/json
+
+{
+    "name": "Новая игра 2",
+    "genreId": 4,
+    "price": 19.99,
+    "releaseDate": "2024-01-01"
+}
+
+### Создание новой игры с невалидными данными
+
+POST  http://localhost:5157/games
+Content-Type: application/json
+
+{
+    "genreId": 1,
+    "price": -10,
+    "releaseDate": "2024-01-01"
+}
+
+### ОБНОВЛЕНИЕ ИГРЫ
+
+PUT  http://localhost:5157/games/2
+Content-Type: application/json
+
+{
+    "name": "Tanki X",
+    "genre": "Экшен",
+    "price": 29.99,
+    "releaseDate": "2024-02-01"
+}
+
+### Удаление игры
+
+DELETE  http://localhost:5157/games/2
